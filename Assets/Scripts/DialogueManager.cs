@@ -68,16 +68,17 @@ public class DialogueManager : MonoBehaviour
             Destroy(child.gameObject);
         }
 
-        if (_currentNode is RuntimeDialogueNode dialogueNode) ShowDialogueNode(dialogueNode);
+        if (_currentNode is RuntimeSpeakerNode speakerNode) ShowSpeakerNode(speakerNode);
         switch (_currentNode)
         {
             case RuntimeChoiceNode choiceNode: ShowChoiceNode(choiceNode); break;
-            case RuntimeQuestProgressNode questProgressNode: ShowQuestProgressNode(questProgressNode); break;
-            case RuntimeItemCheckNode itemCheckNode: ShowItemCheckNode(itemCheckNode); break;
+            case RuntimeProgressNode questProgressNode: ShowProgressNode(questProgressNode); break;
+            case RuntimeCheckItemNode checkItemNode: ShowItemCheckNode(checkItemNode); break;
+            case RuntimeAddItemNode addItemNode: ShowAddItemNode(addItemNode); break;
         }
     }
 
-    void ShowDialogueNode(RuntimeDialogueNode dialogueNode)
+    void ShowSpeakerNode(RuntimeSpeakerNode dialogueNode)
     {
         DialogueText.SetText(dialogueNode.DialogueText);
         if (dialogueNode.Speaker is Speaker speaker)
@@ -100,22 +101,36 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-    void ShowQuestProgressNode(RuntimeQuestProgressNode questProgressNode)
+    void ShowProgressNode(RuntimeProgressNode progressNode)
     {
-        QuestSO quest = questProgressNode.Quest;
+        switch (progressNode.ProgressData)
+        {
+            case QuestSO quest: ShowQuestNodeHelper(quest, progressNode); break;
+            case UnlockableSO unlockable: ShowUnlockableNodeHelper(unlockable, progressNode); break;
+        }
+    }
+
+    void ShowQuestNodeHelper(QuestSO quest, RuntimeProgressNode progressNode)
+    {
         if (checklist.IsVisible)
         {
             checklist.HideChecklist();
-            ProcessRuntimeNode(questProgressNode.NextNodeID);
+            ProcessRuntimeNode(progressNode.NextNodeID);
         }
         else
         {
             checklist.CreateNewChecklist(quest.Name, quest.Tasks[0].Goods, QuestState.NotStarted);
-            QuestManager.Instance.UpdateQuest(quest);
+            ProgressManager.Instance.UpdateProgress(quest);
         }
     }
 
-    void ShowItemCheckNode(RuntimeItemCheckNode itemCheckNode)
+    void ShowUnlockableNodeHelper(UnlockableSO unlockable, RuntimeProgressNode progressNode)
+    {
+        EventManager.Instance.OnUnlock?.Invoke(unlockable);
+        ProcessRuntimeNode(progressNode.NextNodeID);
+    }
+
+    void ShowItemCheckNode(RuntimeCheckItemNode itemCheckNode)
     {
         string nextNodeID = itemCheckNode.SuccessNodeID;
         foreach (ItemToCount item in itemCheckNode.Ingredients)
@@ -130,6 +145,13 @@ public class DialogueManager : MonoBehaviour
         CreateButton("Submit", () =>
         {
             checklist.HideChecklist();
+            if (itemCheckNode.IsRemoving)
+            {
+                foreach (ItemToCount item in itemCheckNode.Ingredients)
+                {
+                    Player.InventoryInstance.RemoveItem(item.Item, item.Count);
+                }
+            }
             ProcessRuntimeNode(nextNodeID);
         });
 
@@ -140,9 +162,19 @@ public class DialogueManager : MonoBehaviour
         });
     }
 
+    private void ShowAddItemNode(RuntimeAddItemNode addItemNode)
+    {
+        foreach (ItemToCount item in addItemNode.Items)
+        {
+            Player.InventoryInstance.AddItem(item.Item, item.Count);
+        }
+        ProcessRuntimeNode(addItemNode.NextNodeID);
+    }
+
     void EndDialogue()
     {
         _currentNode = null;
+        _nodeLookup.Clear();
 
         foreach (Transform child in ChoiceButtonParent)
         {
@@ -155,7 +187,7 @@ public class DialogueManager : MonoBehaviour
 
     public void StartDialogue(RuntimeDialogueGraph runtimeGraph)
     {
-        foreach (RuntimeDirectNode node in runtimeGraph.DialogueNodes)
+        foreach (RuntimeDialogueNode node in runtimeGraph.DialogueNodes)
         {
             _nodeLookup[node.NodeID] = node;
         }
@@ -163,11 +195,15 @@ public class DialogueManager : MonoBehaviour
         {
             _nodeLookup[node.NodeID] = node;
         }
-        foreach (RuntimeItemCheckNode node in runtimeGraph.ItemCheckNodes)
+        foreach (RuntimeCheckItemNode node in runtimeGraph.CheckItemNodes)
         {
             _nodeLookup[node.NodeID] = node;
         }
-        foreach (RuntimeQuestProgressNode node in runtimeGraph.QuestProgressNodes)
+        foreach (RuntimeProgressNode node in runtimeGraph.QuestProgressNodes)
+        {
+            _nodeLookup[node.NodeID] = node;
+        }
+        foreach (RuntimeAddItemNode node in runtimeGraph.AddItemNodes)
         {
             _nodeLookup[node.NodeID] = node;
         }
@@ -181,8 +217,8 @@ public class DialogueManager : MonoBehaviour
     {
         switch (_currentNode)
         {
-            case RuntimeDirectNode dialogueNode: ProcessRuntimeNode(dialogueNode.NextNodeID); break;
-            case RuntimeQuestProgressNode progressNode: ShowQuestProgressNode(progressNode); break;
+            case RuntimeDialogueNode dialogueNode: ProcessRuntimeNode(dialogueNode.NextNodeID); break;
+            case RuntimeProgressNode progressNode: ShowProgressNode(progressNode); break;
         }
     }
 

@@ -7,6 +7,7 @@ public class EventManager : MonoBehaviour
 
     [SerializeField] public UnityEvent<RuntimeDialogueGraph> OnDialogue;
     [SerializeField] public UnityEvent<ItemToCount[]> OnAddItems, OnRemoveItems;
+    [SerializeField] public UnityEvent<UnlockableSO> OnUnlock;
 
     void Awake()
     {

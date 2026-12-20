@@ -11,7 +11,7 @@ public class NPC : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        if (hasQuest) QuestManager.Instance.UpdateQuest(questData[0]);
+        if (hasQuest) ProgressManager.Instance.UpdateProgress(questData[0]);
     }
 
     // Update is called once per frame
@@ -22,7 +22,7 @@ public class NPC : MonoBehaviour
 
     public void OnInteract()
     {
-        RuntimeDialogueGraph dialogueGraph = QuestManager.Instance.GetQuestState(questData[0]) switch
+        RuntimeDialogueGraph dialogueGraph = ProgressManager.Instance.GetQuestState(questData[0]) switch
         {
             QuestState.NotStarted => questDialogue.StartQuestDialogue,
             QuestState.InProgress => questDialogue.InProgressQuestDialogue,

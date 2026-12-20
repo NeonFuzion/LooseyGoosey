@@ -19,6 +19,10 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 4834107794722652259
+      type: {class: 'Constant`1[[ProgressDataSO, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: {fileID: 11400000, guid: f4ab512b1ceb66c41863cc7f39046af3, type: 2}
     - rid: 4866833215634014298
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -42,6 +46,9 @@ MonoBehaviour:
           m_ValueList:
           - rid: 4866833215634014299
           - rid: 4866833215634014300
+        m_PolymorphicPortSelections:
+          m_KeyList: []
+          m_ValueList: []
         m_InputPortInfos:
           expandedPortsById:
             m_KeyList: []
@@ -85,6 +92,9 @@ MonoBehaviour:
           rid: -2
         m_State: 0
         m_InputConstantsById:
+          m_KeyList: []
+          m_ValueList: []
+        m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
         m_InputPortInfos:
@@ -166,6 +176,9 @@ MonoBehaviour:
           - rid: 4866833273342918741
           - rid: 4866833307314946135
           - rid: 4866833307314946136
+        m_PolymorphicPortSelections:
+          m_KeyList: []
+          m_ValueList: []
         m_InputPortInfos:
           expandedPortsById:
             m_KeyList: []
@@ -310,9 +323,12 @@ MonoBehaviour:
         m_State: 0
         m_InputConstantsById:
           m_KeyList:
-          - Quest
+          - Progress Data
           m_ValueList:
-          - rid: 4866833376025772112
+          - rid: 4834107794722652259
+        m_PolymorphicPortSelections:
+          m_KeyList: []
+          m_ValueList: []
         m_InputPortInfos:
           expandedPortsById:
             m_KeyList: []
@@ -403,10 +419,6 @@ MonoBehaviour:
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: Not now
-    - rid: 4866833376025772112
-      type: {class: 'Constant`1[[QuestSO, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
-      data:
-        m_Value: {fileID: 11400000, guid: f4ab512b1ceb66c41863cc7f39046af3, type: 2}
     - rid: 7798443050583457870
       type: {class: GraphModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -448,9 +460,9 @@ MonoBehaviour:
         m_LastKnownBounds:
           serializedVersion: 2
           x: -74
-          y: 119.600006
-          width: 2697.2
-          height: 461.19998
+          y: 119.33333
+          width: 2755.3335
+          height: 467.3333
         m_GraphElementMetaData:
         - m_Guid:
             m_Value0: 8848896058589005846
@@ -604,8 +616,6 @@ MonoBehaviour:
             Hash: 3e0f075d37f01b180912a7b1ed0a2bf2
           m_Category: 2
           m_Index: 8
-        m_EntryPoint:
-          rid: 7798443050583457914
         m_Graph:
           rid: 7798443050583457909
     - rid: 7798443050583457871
@@ -640,6 +650,9 @@ MonoBehaviour:
           rid: -2
         m_State: 0
         m_InputConstantsById:
+          m_KeyList: []
+          m_ValueList: []
+        m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
         m_InputPortInfos:
@@ -683,6 +696,9 @@ MonoBehaviour:
           m_ValueList:
           - rid: 7798443050583457923
           - rid: 7798443050583457924
+        m_PolymorphicPortSelections:
+          m_KeyList: []
+          m_ValueList: []
         m_InputPortInfos:
           expandedPortsById:
             m_KeyList: []
@@ -732,6 +748,9 @@ MonoBehaviour:
           m_ValueList:
           - rid: 7798443050583457928
           - rid: 7798443050583457929
+        m_PolymorphicPortSelections:
+          m_KeyList: []
+          m_ValueList: []
         m_InputPortInfos:
           expandedPortsById:
             m_KeyList: []
@@ -813,6 +832,9 @@ MonoBehaviour:
           m_ValueList:
           - rid: 7798443050583457933
           - rid: 7798443050583457934
+        m_PolymorphicPortSelections:
+          m_KeyList: []
+          m_ValueList: []
         m_InputPortInfos:
           expandedPortsById:
             m_KeyList: []
@@ -894,6 +916,9 @@ MonoBehaviour:
           m_ValueList:
           - rid: 7798443050583457938
           - rid: 7798443050583457939
+        m_PolymorphicPortSelections:
+          m_KeyList: []
+          m_ValueList: []
         m_InputPortInfos:
           expandedPortsById:
             m_KeyList: []
@@ -962,13 +987,16 @@ MonoBehaviour:
           serializedVersion: 2
           Hash: 3777146f691a297cce9421a7604f3e20
         m_Version: 2
-        m_Position: {x: 2499.0232, y: 120.780624}
+        m_Position: {x: 2557.29, y: 120.780624}
         m_Title: 
         m_Tooltip: 
         m_NodePreviewModel:
           rid: -2
         m_State: 0
         m_InputConstantsById:
+          m_KeyList: []
+          m_ValueList: []
+        m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
         m_InputPortInfos:

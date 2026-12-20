@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -6,10 +7,11 @@ public class RuntimeDialogueGraph : ScriptableObject
 {
     public string EntryNodeID;
 
-    public List<RuntimeDirectNode> DialogueNodes = new List<RuntimeDirectNode>();
+    public List<RuntimeDialogueNode> DialogueNodes = new List<RuntimeDialogueNode>();
     public List<RuntimeChoiceNode> ChoiceNodes = new List<RuntimeChoiceNode>();
-    public List<RuntimeQuestProgressNode> QuestProgressNodes = new List<RuntimeQuestProgressNode>();
-    public List<RuntimeItemCheckNode> ItemCheckNodes = new List<RuntimeItemCheckNode>();
+    public List<RuntimeProgressNode> QuestProgressNodes = new List<RuntimeProgressNode>();
+    public List<RuntimeCheckItemNode> CheckItemNodes = new List<RuntimeCheckItemNode>();
+    public List<RuntimeAddItemNode> AddItemNodes = new List<RuntimeAddItemNode>();
 }
 
 [System.Serializable]
@@ -19,20 +21,20 @@ public class RuntimeNode
 }
 
 [System.Serializable]
-public class RuntimeDialogueNode : RuntimeNode
+public class RuntimeSpeakerNode : RuntimeNode
 {
     public Speaker Speaker;
     public string DialogueText;
 }
 
 [System.Serializable]
-public class RuntimeDirectNode : RuntimeDialogueNode
+public class RuntimeDialogueNode : RuntimeSpeakerNode
 {
     public string NextNodeID;
 }
 
 [System.Serializable]
-public class RuntimeChoiceNode : RuntimeDialogueNode
+public class RuntimeChoiceNode : RuntimeSpeakerNode
 {
     public List<ChoiceData> Choices = new ();
 }
@@ -44,15 +46,23 @@ public class ChoiceData
 }
 
 [System.Serializable]
-public class RuntimeQuestProgressNode : RuntimeNode
+public class RuntimeProgressNode : RuntimeNode
 {
     public string NextNodeID;
-    public QuestSO Quest;
+    public ProgressDataSO ProgressData;
 }
 
 [System.Serializable]
-public class RuntimeItemCheckNode : RuntimeNode
+public class RuntimeCheckItemNode : RuntimeNode
 {
+    public bool IsRemoving;
     public string SuccessNodeID, FailNodeID, ChecklistTitle;
     public List<ItemToCount> Ingredients = new List<ItemToCount>();
+}
+
+[System.Serializable]
+public class RuntimeAddItemNode : RuntimeNode
+{
+    public string NextNodeID;
+    public List<ItemToCount> Items = new List<ItemToCount>();
 }

@@ -44,8 +44,11 @@ public class DialogueGraphImporter : ScriptedImporter
                 case QuestProgressNode questProgressNode:
                     ProcessQuestProgressNode(questProgressNode, nodeID, nodeIDMap, runtimeGraph);
                     break;
-                case ItemCheckNode itemCheckNode:
-                    ProcessItemCheckNode(itemCheckNode, nodeID, nodeIDMap, runtimeGraph);
+                case CheckItemNode itemCheckNode:
+                    ProcessCheckItemNode(itemCheckNode, nodeID, nodeIDMap, runtimeGraph);
+                    break;
+                case AddItemNode addItemNode:
+                    ProcessAddItemNode(addItemNode, nodeID, nodeIDMap, runtimeGraph);
                     break;
             }
         }
@@ -56,10 +59,10 @@ public class DialogueGraphImporter : ScriptedImporter
 
     private void ProcessQuestProgressNode(QuestProgressNode node, string nodeID, Dictionary<INode, string> nodeIDMap, RuntimeDialogueGraph runtimeGraph)
     {
-        RuntimeQuestProgressNode runtimeNode = new () { NodeID = nodeID };
+        RuntimeProgressNode runtimeNode = new () { NodeID = nodeID };
         runtimeGraph.QuestProgressNodes.Add(runtimeNode);
 
-        runtimeNode.Quest = GetPortValue<QuestSO>(node.GetInputPortByName("Quest"));
+        runtimeNode.ProgressData = GetPortValue<ProgressDataSO>(node.GetInputPortByName("Progress Data"));
 
         if (node.GetOutputPortByName("out").FirstConnectedPort is IPort nextNodePort)
             runtimeNode.NextNodeID = nodeIDMap[nextNodePort.GetNode()];
@@ -67,7 +70,7 @@ public class DialogueGraphImporter : ScriptedImporter
 
     private void ProcessDialogueNode(DialogueNode node, string nodeID, Dictionary<INode, string> nodeIDMap, RuntimeDialogueGraph runtimeGraph)
     {
-        RuntimeDirectNode runtimeNode = new () { NodeID = nodeID };
+        RuntimeDialogueNode runtimeNode = new () { NodeID = nodeID };
         runtimeGraph.DialogueNodes.Add(runtimeNode);
 
         runtimeNode.Speaker = GetPortValue<Speaker>(node.GetInputPortByName("Speaker"));
@@ -101,12 +104,13 @@ public class DialogueGraphImporter : ScriptedImporter
         }
     }
 
-    private void ProcessItemCheckNode(ItemCheckNode node, string nodeID, Dictionary<INode, string> nodeIDMap, RuntimeDialogueGraph runtimeGraph)
+    private void ProcessCheckItemNode(CheckItemNode node, string nodeID, Dictionary<INode, string> nodeIDMap, RuntimeDialogueGraph runtimeGraph)
     {
-        RuntimeItemCheckNode runtimeNode = new () { NodeID = nodeID };
-        runtimeGraph.ItemCheckNodes.Add(runtimeNode);
+        RuntimeCheckItemNode runtimeNode = new () { NodeID = nodeID };
+        runtimeGraph.CheckItemNodes.Add(runtimeNode);
 
         runtimeNode.ChecklistTitle = GetPortValue<string>(node.GetInputPortByName("Checklist title"));
+        runtimeNode.IsRemoving = GetPortValue<bool>(node.GetInputPortByName("Is Removing"));
         
         ItemToCount itemPair = new ItemToCount();
         foreach (IPort inputPorts in node.GetInputPorts())
@@ -134,6 +138,37 @@ public class DialogueGraphImporter : ScriptedImporter
             runtimeNode.SuccessNodeID = nodeIDMap[successNodePort.GetNode()];
         if (node.GetOutputPortByName("out Fail").FirstConnectedPort is IPort failNodePort)
             runtimeNode.FailNodeID = nodeIDMap[failNodePort.GetNode()];
+    }
+
+    private void ProcessAddItemNode(AddItemNode node, string nodeID, Dictionary<INode, string> nodeIDMap, RuntimeDialogueGraph runtimeGraph)
+    {
+        RuntimeAddItemNode runtimeNode = new () { NodeID = nodeID };
+        runtimeGraph.AddItemNodes.Add(runtimeNode);
+        
+        ItemToCount itemPair = new ItemToCount();
+        foreach (IPort inputPorts in node.GetInputPorts())
+        {
+            string[] nameParts = inputPorts.Name.Split(" ");
+            switch (nameParts[0])
+            {
+                case "Item": 
+                    string ingredientsIndex = nameParts[1];
+                    IPort ingredientTextPort = node.GetInputPortByName($"Item {ingredientsIndex}");
+                    itemPair.Item = GetPortValue<ItemSO>(ingredientTextPort);
+                    break;
+                case "Amount":
+                    string amountIndex = nameParts[1];
+                    IPort amountTextPort = node.GetInputPortByName($"Amount {amountIndex}");
+                    itemPair.Count = GetPortValue<int>(amountTextPort);
+                    
+                    runtimeNode.Items.Add(itemPair);
+                    itemPair = new ItemToCount();
+                    break;
+            }
+        }
+
+        if (node.GetOutputPortByName("out").FirstConnectedPort is IPort nextNodePort)
+            runtimeNode.NextNodeID = nodeIDMap[nextNodePort.GetNode()];
     }
 
     private T GetPortValue<T>(IPort port)

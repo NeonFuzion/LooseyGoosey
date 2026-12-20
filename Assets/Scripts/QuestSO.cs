@@ -1,7 +1,7 @@
 using UnityEngine;
 
-[CreateAssetMenu(menuName = "Quest")]
-public class QuestSO : ScriptableObject
+[CreateAssetMenu(menuName = "Progress/Quest")]
+public class QuestSO : ProgressDataSO
 {
     public string Name;
     public Speaker QuestGiver;

@@ -67,12 +67,12 @@ public class QuestProgressNode : Node
         context.AddInputPort("in").Build();
         context.AddOutputPort("out").Build();
 
-        context.AddInputPort<QuestSO>("Quest").Build();
+        context.AddInputPort<ProgressDataSO>("Progress Data").Build();
     }
 }
 
 [System.Serializable]
-public class ItemCheckNode : Node
+public class CheckItemNode : Node
 {
     const string optionID = "portCount";
 
@@ -80,6 +80,7 @@ public class ItemCheckNode : Node
     {
         context.AddInputPort("in").Build();
         context.AddInputPort<string>("Checklist title");
+        context.AddInputPort<bool>("Is Removing");
         context.AddOutputPort("out Success").Build();
         context.AddOutputPort("out Fail").Build();
 
@@ -88,6 +89,31 @@ public class ItemCheckNode : Node
         for (int i = 0; i < portCount; i++)
         {
             context.AddInputPort<ItemSO>($"Ingredient {i}").Build();
+            context.AddInputPort<int>($"Amount {i}").Build();
+        }
+    }
+
+    protected override void OnDefineOptions(IOptionDefinitionContext context)
+    {
+        context.AddOption<int>(optionID).WithDefaultValue(2).Delayed();
+    }
+}
+
+[System.Serializable]
+public class AddItemNode : Node
+{
+    const string optionID = "portCount";
+
+    protected override void OnDefinePorts(IPortDefinitionContext context)
+    {
+        context.AddInputPort("in").Build();
+        context.AddOutputPort("out").Build();
+
+        var option = GetNodeOptionByName(optionID);
+        option.TryGetValue(out int portCount);
+        for (int i = 0; i < portCount; i++)
+        {
+            context.AddInputPort<ItemSO>($"Item {i}").Build();
             context.AddInputPort<int>($"Amount {i}").Build();
         }
     }
